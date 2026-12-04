@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - change: exports map; no deep imports
 - feat: .d.ts generated from JSDoc
 - dep: haraka-config → @haraka/config 2
+- fix: push() skips undefined values
 - fix: push() onto a non-list value appends
 - fix: order naming a non-list value no longer throws
 
