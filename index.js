@@ -224,6 +224,7 @@ class ResultStore {
       if (UNSAFE_KEYS.has(key)) continue
       if (val === undefined) continue
       if (!result[key]) result[key] = []
+      else if (!Array.isArray(result[key])) result[key] = [result[key]]
       result[key] = this._append_to_array(result[key], val)
     }
 
@@ -286,9 +287,9 @@ class ResultStore {
     if (order.length) array = order // config file
     if (result.order?.length) array = result.order // caller
 
+    // non-list values were already shown above
     for (const key of array) {
-      if (!result[key]) continue
-      if (!result[key].length) continue
+      if (!Array.isArray(result[key]) || !result[key].length) continue
       if (hide.length && hide.includes(key)) continue
       r.push(`${key}:${result[key].join(', ')}`)
     }

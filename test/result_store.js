@@ -42,6 +42,25 @@ describe('default_result', () => {
     assert.deepEqual(connection.results.get('test_plugin').pass, ['test1'])
   })
 
+  it('push onto a stored non-list value makes it a list', () => {
+    connection.results.add('test_plugin', { foo: 'bar' })
+    connection.results.push('test_plugin', { foo: 'baz' })
+    connection.results.incr('test_plugin', { score: 1 })
+    connection.results.push('test_plugin', { score: 2 })
+    const r = connection.results.get('test_plugin')
+    assert.deepEqual(r.foo, ['bar', 'baz'])
+    assert.deepEqual(r.score, [1, 2])
+  })
+
+  it('order naming a non-list value shows it once', () => {
+    const human = connection.results.add('test_plugin', {
+      foo: 'bar',
+      pass: 'p',
+      order: ['foo', 'pass'],
+    })
+    assert.equal(human, 'foo: bar, pass:p')
+  })
+
   it('push skips undefined values', () => {
     connection.results.push('test_plugin', {
       pass: 'test1',
