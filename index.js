@@ -75,7 +75,7 @@ class ResultStore {
   /** @private */
   _has_string(msg, search) {
     if (typeof search === 'string') return search === msg
-    if (search instanceof RegExp) return search.test(msg)
+    if (search instanceof RegExp) return matches(msg, search)
     return false
   }
 
@@ -89,7 +89,7 @@ class ResultStore {
           if (search === item) return true
           break
         case 'object':
-          if (search instanceof RegExp && search.test(item)) return true
+          if (search instanceof RegExp && matches(item, search)) return true
           break
       }
     }
@@ -105,12 +105,17 @@ class ResultStore {
     if (!this.conn.server?.notes?.redis) return
 
     const channel = `result-${this.conn.transaction?.uuid ?? this.conn.uuid}`
-    this.conn.server.notes.redis
-      .publish(channel, JSON.stringify({ plugin: name, result: obj }))
-      .catch((err) => {
-        const msg = err?.message ?? String(err)
-        this.conn.logerror('results', `redis publish failed: ${msg}`)
-      })
+    let message
+    try {
+      message = JSON.stringify({ plugin: name, result: obj }, to_json)
+    } catch (err) {
+      this.conn.logerror('results', `redis publish failed: ${err.message}`)
+      return
+    }
+    this.conn.server.notes.redis.publish(channel, message).catch((err) => {
+      const msg = err?.message ?? String(err)
+      this.conn.logerror('results', `redis publish failed: ${msg}`)
+    })
   }
 
   /**
@@ -199,6 +204,7 @@ class ResultStore {
 
     for (const [key, raw] of Object.entries(obj)) {
       if (UNSAFE_KEYS.has(key)) continue
+      if (all_opts.includes(key)) continue
       const val = parseFloat(raw) || 0
       if (isNaN(result[key])) result[key] = 0
       result[key] = parseFloat(result[key]) + val
@@ -222,6 +228,7 @@ class ResultStore {
 
     for (const [key, val] of Object.entries(obj)) {
       if (UNSAFE_KEYS.has(key)) continue
+      if (log_opts.includes(key)) continue
       if (val === undefined) continue
       if (result[key] === undefined || result[key] === null) result[key] = []
       else if (!Array.isArray(result[key])) result[key] = [result[key]]
@@ -256,7 +263,7 @@ class ResultStore {
    */
   resolve_plugin_name(thing) {
     if (typeof thing === 'string') return thing
-    if (typeof thing === 'object' && thing?.name) return thing.name
+    if (typeof thing?.name === 'string' && thing.name) return thing.name
     return
   }
 
@@ -344,6 +351,26 @@ class ResultStore {
     }
     return result.human
   }
+}
+
+// String#search ignores lastIndex, so a /g or /y RegExp matches the same on every call
+/**
+ * @param {unknown} val
+ * @param {RegExp} re
+ */
+function matches(val, re) {
+  return String(val).search(re) !== -1
+}
+
+/**
+ * Errors serialize as {} and BigInts throw.
+ * @param {string} key
+ * @param {unknown} val
+ */
+function to_json(key, val) {
+  if (types.isNativeError(val)) return val.message
+  if (typeof val === 'bigint') return String(val)
+  return val
 }
 
 /** @returns {Result} */

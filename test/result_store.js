@@ -52,6 +52,14 @@ describe('default_result', () => {
     assert.deepEqual(r.score, [1, 2])
   })
 
+  it('push does not store emit', () => {
+    connection.results.push('test_plugin', { k: 1, emit: true })
+    assert.equal(
+      Object.hasOwn(connection.results.get('test_plugin'), 'emit'),
+      false,
+    )
+  })
+
   it('push keeps a stored falsy value', () => {
     connection.results.add('test_plugin', { score: 0, ok: false })
     connection.results.push('test_plugin', { score: 1, ok: true })
@@ -132,6 +140,14 @@ describe('add err unpacking', () => {
 })
 
 describe('has', () => {
+  it('a global RegExp matches the same on every call', () => {
+    connection.results.add('test_plugin', { s: 'ab', pass: ['ab'] })
+    const re = /a/g
+    for (const list of ['s', 's', 'pass', 'pass']) {
+      assert.equal(connection.results.has('test_plugin', list, re), true)
+    }
+  })
+
   it('has, list, string', () => {
     connection.results.add('test_plugin', { pass: 'test pass' })
     assert.equal(
@@ -349,6 +365,14 @@ describe('collate', () => {
 })
 
 describe('incr', () => {
+  it('leaves reserved keys alone', () => {
+    connection.results.incr('test_plugin', { pass: 1, human: 1, counter: 1 })
+    connection.results.add('test_plugin', { pass: 'x' })
+    const r = connection.results.get('test_plugin')
+    assert.deepEqual(r.pass, ['x'])
+    assert.equal(r.counter, 1)
+  })
+
   it('initializes and increments a counter', () => {
     connection.results.incr('test_plugin', { counter: 1 })
     assert.equal(connection.results.get('test_plugin').counter, 1)
@@ -374,6 +398,13 @@ describe('incr', () => {
 })
 
 describe('resolve_plugin_name', () => {
+  it('returns undefined for a non-string name', () => {
+    assert.equal(
+      connection.results.resolve_plugin_name({ name: 42 }),
+      undefined,
+    )
+  })
+
   it('returns string unchanged', () => {
     assert.equal(
       connection.results.resolve_plugin_name('test_plugin'),
@@ -520,6 +551,38 @@ describe('add falsy predefined values', () => {
 })
 
 describe('redis_publish error handling', () => {
+  const capture = (publish) => {
+    const conn = fixtureConnection.createConnection(
+      {},
+      { notes: { redis: { publish } } },
+    )
+    const errors = []
+    conn.logerror = (_plugin, msg) => errors.push(msg)
+    conn.results = new Results(conn)
+    return { conn, errors }
+  }
+
+  it('stores a result that cannot be serialized, and logs why', () => {
+    const { conn, errors } = capture(async () => {})
+    const circular = {}
+    circular.self = circular
+    conn.results.add('pi', { pass: 'x', loop: circular })
+    assert.deepEqual(conn.results.get('pi').pass, ['x'])
+    assert.ok(
+      errors.some((m) => /redis publish failed: .*circular/i.test(m)),
+      JSON.stringify(errors),
+    )
+  })
+
+  it('publishes errors as their message and BigInts as strings', () => {
+    const published = []
+    const { conn } = capture(async (_channel, msg) =>
+      published.push(JSON.parse(msg)),
+    )
+    conn.results.add('pi', { err: new Error('boom'), n: 10n })
+    assert.deepEqual(published[0].result, { err: 'boom', n: '10' })
+  })
+
   it('no-op when conn.server.notes.redis is missing', () => {
     connection.results.redis_publish('pi', { pass: 'x' })
   })

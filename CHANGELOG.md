@@ -4,6 +4,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+### [3.0.1] - 2026-12-04
+
+- fix: unserializable result no longer throws
+- fix: redis publish sends Error messages
+- fix: incr() skips reserved keys
+- fix: push() doesn't store emit
+- fix: has() with a /g RegExp is repeatable
+- fix: resolve_plugin_name needs a string name
+
 ### [3.0.0] - 2026-12-04
 
 - change: publish as @haraka/results
@@ -155,3 +164,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 [2.3.2]: https://github.com/haraka/haraka-results/releases/tag/v2.3.2
 [2.4.0]: https://github.com/haraka/haraka-results/releases/tag/v2.4.0
 [3.0.0]: https://github.com/haraka/haraka-results/releases/tag/v3.0.0
+[3.0.1]: https://github.com/haraka/haraka-results/releases/tag/v3.0.1
