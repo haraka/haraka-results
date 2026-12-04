@@ -4,6 +4,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+### [3.0.0] - 2026-12-04
+
+- change: publish as @haraka/results
+- change: convert to ESM, require Node 24+
+- change: exports map; no deep imports
+- feat: .d.ts generated from JSDoc
+- dep: haraka-config → @haraka/config 2
+- fix: push() skips undefined values
+- fix: push() onto a non-list value appends
+- fix: order naming a non-list value no longer throws
+
 ### [2.4.0] - 2026-06-11
 
 - feat: has() matches boolean and number scalars #POLA #DWIM
@@ -143,3 +154,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 [2.3.1]: https://github.com/haraka/haraka-results/releases/tag/v2.3.1
 [2.3.2]: https://github.com/haraka/haraka-results/releases/tag/v2.3.2
 [2.4.0]: https://github.com/haraka/haraka-results/releases/tag/v2.4.0
+[3.0.0]: https://github.com/haraka/haraka-results/releases/tag/v3.0.0

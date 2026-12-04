@@ -1,4 +1,4 @@
-# haraka-results
+# @haraka/results
 
 [![Test][ci-img]][ci-url] [![Cover][cov-img]][cov-url] [![Qlty][qlty-img]][qlty-url]
 
