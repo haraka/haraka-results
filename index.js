@@ -12,13 +12,14 @@ import config from '@haraka/config'
  * } & Record<string, any>} Result
  */
 /**
- * What a plugin reports. List keys append, hide and order replace, emit logs the result now, human sets its summary; any other key is stored as-is.
+ * What a plugin reports. List keys append, hide and order replace, emit logs the result now, human sets its summary (human_html is derived); any other key is stored as-is.
  * @typedef {{
  *   pass?: any, fail?: any, msg?: any, err?: any, skip?: any,
- *   hide?: string[], order?: string[], emit?: boolean, human?: string, human_html?: string,
+ *   hide?: string[], order?: string[], emit?: boolean, human?: string, human_html?: never,
  * } & Record<string, any>} ResultInput
  */
 /** @typedef {'pass' | 'fail' | 'msg' | 'err' | 'skip' | 'hide' | 'order' | 'human' | 'human_html'} ReservedKey */
+/** @typedef {'human' | 'human_html'} SummaryKey */
 /**
  * The connection or transaction the results belong to.
  * @typedef {object} Conn
@@ -186,8 +187,9 @@ class ResultStore {
   }
 
   /**
+   * @template {Record<string, number | string | null | undefined>} T
    * @param {Plugin} plugin
-   * @param {Record<string, number | string | null | undefined> & { [K in ReservedKey]?: never }} obj amounts to add to each key; non-numbers count as 0
+   * @param {T & { [K in keyof T & ReservedKey]: never }} obj amounts to add to each key; numeric strings are parsed, anything else counts as 0
    */
   incr(plugin, obj) {
     const name = this.resolve_plugin_name(plugin)
@@ -207,8 +209,9 @@ class ResultStore {
   }
 
   /**
+   * @template {Record<string, any>} T
    * @param {Plugin} plugin
-   * @param {Record<string, any> & { human?: string }} obj values to append to each key's list
+   * @param {T & { [K in keyof T & SummaryKey]: never } & { order?: string | string[], hide?: string | string[] }} obj values to append to each key's list
    * @returns {string} the result's human summary
    */
   push(plugin, obj) {

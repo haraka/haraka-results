@@ -34,8 +34,17 @@ all.missing.pass
 // @ts-expect-error incr() can't overwrite a result list
 results.incr('karma', { pass: 1 })
 
-// @ts-expect-error human is a string
-results.push('karma', { human: 42 })
+// @ts-expect-error incr() can't overwrite a result list, even with undefined
+results.incr('karma', { pass: undefined })
+
+// @ts-expect-error push() can't append to the summary
+results.push('karma', { human: 'bad' })
+
+// @ts-expect-error order is a list of keys
+results.push('karma', { order: [1, 2] })
+
+// @ts-expect-error human_html is output only
+results.add('spf', { human_html: '<b>x</b>' })
 
 // @ts-expect-error a plugin's name is a string
 results.get({ name: 42 })

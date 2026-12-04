@@ -535,8 +535,10 @@ describe('redis_publish', () => {
     let redis
     try {
       redis = await import('redis')
-    } catch {
-      return // redis optional dep not installed, skip
+    } catch (err) {
+      if (err.code === 'ERR_MODULE_NOT_FOUND' && /'redis'/.test(err.message))
+        return // optional dep not installed
+      throw err
     }
 
     const server = { notes: { redis: redis.createClient() } }
