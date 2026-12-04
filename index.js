@@ -18,6 +18,7 @@ import config from '@haraka/config'
  *   hide?: string[], order?: string[], emit?: boolean, human?: string, human_html?: string,
  * } & Record<string, any>} ResultInput
  */
+/** @typedef {'pass' | 'fail' | 'msg' | 'err' | 'skip' | 'hide' | 'order' | 'human' | 'human_html'} ReservedKey */
 /**
  * The connection or transaction the results belong to.
  * @typedef {object} Conn
@@ -25,7 +26,7 @@ import config from '@haraka/config'
  * @property {{ uuid: string } | null} [transaction]
  * @property {{ notes?: { redis?: { publish(channel: string, message: string): Promise<unknown> } } }} [server]
  * @property {(plugin: Plugin, msg: string) => void} loginfo
- * @property {(plugin: Plugin, msg: string) => void} logerror
+ * @property {(plugin: Plugin, msg: unknown) => void} logerror a non-Error err is passed as given
  * @property {(plugin: Plugin, msg: string) => void} logdebug
  */
 
@@ -186,7 +187,7 @@ class ResultStore {
 
   /**
    * @param {Plugin} plugin
-   * @param {Record<string, number | string | null | undefined>} obj amounts to add to each key; non-numbers count as 0
+   * @param {Record<string, number | string | null | undefined> & { [K in ReservedKey]?: never }} obj amounts to add to each key; non-numbers count as 0
    */
   incr(plugin, obj) {
     const name = this.resolve_plugin_name(plugin)
@@ -207,7 +208,7 @@ class ResultStore {
 
   /**
    * @param {Plugin} plugin
-   * @param {Record<string, any>} obj values to append to each key's list
+   * @param {Record<string, any> & { human?: string }} obj values to append to each key's list
    * @returns {string} the result's human summary
    */
   push(plugin, obj) {
@@ -245,7 +246,7 @@ class ResultStore {
   }
 
   /**
-   * @param {unknown} thing
+   * @param {Plugin | null} [thing]
    * @returns {string | undefined}
    */
   resolve_plugin_name(thing) {
@@ -254,7 +255,7 @@ class ResultStore {
     return
   }
 
-  /** @returns {Record<string, Result>} */
+  /** @returns {Record<string, Result | undefined>} */
   get_all() {
     return this.store
   }

@@ -2,7 +2,13 @@ import ResultStore from '@haraka/results'
 import type { Conn, Result } from '@haraka/results'
 
 const log = (_plugin: string | { name: string }, _msg: string): void => {}
-const conn: Conn = { uuid: 'abc', loginfo: log, logerror: log, logdebug: log }
+const logAny = (_plugin: string | { name: string }, _msg: unknown): void => {}
+const conn: Conn = {
+  uuid: 'abc',
+  loginfo: log,
+  logerror: logAny,
+  logdebug: log,
+}
 const results = new ResultStore(conn)
 
 const human: string = results.add('spf', {
@@ -16,13 +22,28 @@ results.push('karma', { history: 'bad' })
 const found: boolean = results.has('spf', 'pass', /helo/)
 const summary: string | undefined = results.collate('spf')
 const stored: Result | undefined = results.get('spf')
-const all: Record<string, Result> = results.get_all()
+const all: Record<string, Result | undefined> = results.get_all()
 const pass: unknown[] | undefined = stored?.pass
 
 // @ts-expect-error emit is a boolean
 results.add('spf', { emit: 'yes' })
 
+// @ts-expect-error get_all() entries may be missing
+all.missing.pass
+
+// @ts-expect-error incr() can't overwrite a result list
+results.incr('karma', { pass: 1 })
+
+// @ts-expect-error human is a string
+results.push('karma', { human: 42 })
+
+// @ts-expect-error a plugin's name is a string
+results.get({ name: 42 })
+
+// @ts-expect-error logerror can be passed a non-string err
+const strict: Conn = { loginfo: log, logerror: log, logdebug: log }
+
 // @ts-expect-error search is a string, number, boolean or RegExp
 results.has('spf', 'pass', ['helo'])
 
-export { human, found, summary, all, pass }
+export { human, found, summary, all, pass, strict }
