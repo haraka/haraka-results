@@ -211,7 +211,7 @@ class ResultStore {
   /**
    * @template {object} T
    * @param {Plugin} plugin
-   * @param {T & { [K in keyof T & SummaryKey]: never } & { order?: string | string[], hide?: string | string[] }} obj values to append to each key's list; undefined values are skipped
+   * @param {T & { [K in keyof T & SummaryKey]: never } & { order?: string | string[], hide?: string | string[], emit?: boolean }} obj values to append to each key's list; undefined values are skipped
    * @returns {string} the result's human summary
    */
   push(plugin, obj) {
@@ -223,7 +223,7 @@ class ResultStore {
     for (const [key, val] of Object.entries(obj)) {
       if (UNSAFE_KEYS.has(key)) continue
       if (val === undefined) continue
-      if (!result[key]) result[key] = []
+      if (result[key] === undefined || result[key] === null) result[key] = []
       else if (!Array.isArray(result[key])) result[key] = [result[key]]
       result[key] = this._append_to_array(result[key], val)
     }

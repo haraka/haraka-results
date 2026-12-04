@@ -52,6 +52,14 @@ describe('default_result', () => {
     assert.deepEqual(r.score, [1, 2])
   })
 
+  it('push keeps a stored falsy value', () => {
+    connection.results.add('test_plugin', { score: 0, ok: false })
+    connection.results.push('test_plugin', { score: 1, ok: true })
+    const r = connection.results.get('test_plugin')
+    assert.deepEqual(r.score, [0, 1])
+    assert.deepEqual(r.ok, [false, true])
+  })
+
   it('order naming a non-list value shows it once', () => {
     const human = connection.results.add('test_plugin', {
       foo: 'bar',

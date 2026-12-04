@@ -54,6 +54,9 @@ results.incr('karma', { pass: undefined })
 // @ts-expect-error push() can't append to the summary
 results.push('karma', { human: 'bad' })
 
+// @ts-expect-error emit is a boolean
+results.push('karma', { emit: 'yes' })
+
 // @ts-expect-error order is a list of keys
 results.push('karma', { order: [1, 2] })
 
