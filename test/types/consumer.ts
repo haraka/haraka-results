@@ -28,6 +28,20 @@ const pass: unknown[] | undefined = stored?.pass
 // @ts-expect-error emit is a boolean
 results.add('spf', { emit: 'yes' })
 
+interface Counters {
+  score: number
+  connect: string
+}
+const counters: Counters = { score: 2, connect: '-1' }
+results.incr('karma', counters)
+
+interface BadCounters {
+  pass: number
+}
+const bad: BadCounters = { pass: 1 }
+// @ts-expect-error incr() can't overwrite a result list, even through an interface
+results.incr('karma', bad)
+
 // @ts-expect-error get_all() entries may be missing
 all.missing.pass
 

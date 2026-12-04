@@ -187,9 +187,9 @@ class ResultStore {
   }
 
   /**
-   * @template {Record<string, number | string | null | undefined>} T
+   * @template {object} T
    * @param {Plugin} plugin
-   * @param {T & { [K in keyof T & ReservedKey]: never }} obj amounts to add to each key; numeric strings are parsed, anything else counts as 0
+   * @param {T & { [K in keyof T]: K extends ReservedKey ? never : number | string | null | undefined }} obj amounts to add to each key; numeric strings are parsed, anything else counts as 0
    */
   incr(plugin, obj) {
     const name = this.resolve_plugin_name(plugin)
@@ -209,9 +209,9 @@ class ResultStore {
   }
 
   /**
-   * @template {Record<string, any>} T
+   * @template {object} T
    * @param {Plugin} plugin
-   * @param {T & { [K in keyof T & SummaryKey]: never } & { order?: string | string[], hide?: string | string[] }} obj values to append to each key's list
+   * @param {T & { [K in keyof T & SummaryKey]: never } & { order?: string | string[], hide?: string | string[] }} obj values to append to each key's list; undefined values are skipped
    * @returns {string} the result's human summary
    */
   push(plugin, obj) {
@@ -222,6 +222,7 @@ class ResultStore {
 
     for (const [key, val] of Object.entries(obj)) {
       if (UNSAFE_KEYS.has(key)) continue
+      if (val === undefined) continue
       if (!result[key]) result[key] = []
       result[key] = this._append_to_array(result[key], val)
     }

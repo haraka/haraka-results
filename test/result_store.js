@@ -42,6 +42,18 @@ describe('default_result', () => {
     assert.deepEqual(connection.results.get('test_plugin').pass, ['test1'])
   })
 
+  it('push skips undefined values', () => {
+    connection.results.push('test_plugin', {
+      pass: 'test1',
+      order: undefined,
+      hide: undefined,
+    })
+    const r = connection.results.get('test_plugin')
+    assert.equal(r.order, undefined)
+    assert.equal(r.hide, undefined)
+    assert.equal(connection.results.collate('test_plugin'), 'pass:test1')
+  })
+
   it('init push array', () => {
     connection.results.push('test_plugin', { pass: 'test1' })
     connection.results.push('test_plugin', { pass: ['test2'] })
