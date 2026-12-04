@@ -109,7 +109,10 @@ class ResultStore {
     try {
       message = JSON.stringify({ plugin: name, result: obj }, to_json)
     } catch (err) {
-      this.conn.logerror('results', `redis publish failed: ${err.message}`)
+      this.conn.logerror(
+        'results',
+        `redis publish failed: ${err?.message ?? String(err)}`,
+      )
       return
     }
     this.conn.server.notes.redis.publish(channel, message).catch((err) => {

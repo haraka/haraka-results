@@ -574,6 +574,23 @@ describe('redis_publish error handling', () => {
     )
   })
 
+  it('stores the result when toJSON() throws a non-Error', () => {
+    const { conn, errors } = capture(async () => {})
+    conn.results.add('pi', {
+      pass: 'x',
+      odd: {
+        toJSON() {
+          throw null
+        },
+      },
+    })
+    assert.deepEqual(conn.results.get('pi').pass, ['x'])
+    assert.ok(
+      errors.some((m) => /redis publish failed: null/.test(m)),
+      JSON.stringify(errors),
+    )
+  })
+
   it('publishes errors as their message and BigInts as strings', () => {
     const published = []
     const { conn } = capture(async (_channel, msg) =>
