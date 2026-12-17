@@ -40,14 +40,21 @@ const all_opts = [...append_lists, ...overwrite_lists, ...log_opts]
 /** @type {Record<string, any>} */
 let cfg
 
+function load_config() {
+  cfg = config.get(
+    'results.ini',
+    { booleans: ['+main.redis_publish'] },
+    load_config,
+  )
+}
+
 class ResultStore {
   /** @param {Conn} conn */
   constructor(conn) {
     this.conn = conn
     this.store = Object.create(null)
-    cfg = config.get('results.ini', {
-      booleans: ['+main.redis_publish'],
-    })
+    // loaded on first use: Haraka sets the config root before the first connection
+    if (!cfg) load_config()
   }
 
   /**

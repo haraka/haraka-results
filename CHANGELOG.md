@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+- perf: read results.ini once, reload on change
+
 ### [3.0.1] - 2026-12-04
 
 - fix: unserializable result no longer throws
